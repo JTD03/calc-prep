@@ -252,7 +252,7 @@
     h += '<footer class="foot"><span id="sync" role="status">' + esc(SYNC_TEXT[ui.sync]) + '</span>' +
       '<button class="link" data-act="copy">Copy progress report</button>' +
       (ui.toast ? '<span class="toast" role="status">' + esc(ui.toast) + '</span>' : '') +
-      '<span>A free review tool built by a student. Not an official course resource. ' +
+      '<span>A free review tool built by John T. Dalton. Not an official course resource. ' +
       'Found a mistake? <a href="https://github.com/JTD03/calc-prep/issues" target="_blank" rel="noopener">Report it</a>.</span></footer>';
     return h;
   }

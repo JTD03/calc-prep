@@ -1,5 +1,5 @@
 // Offline support: serve from the cache first, refresh the cache in the background.
-const CACHE = 'calcprep-v2';
+const CACHE = 'calcprep-v3';
 const CORE = [
  "./",
  "index.html",
