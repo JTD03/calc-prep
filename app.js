@@ -26,6 +26,8 @@
   // Install hint: shown in a browser tab only, never once installed or dismissed.
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = !!navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const NEW_HOME = 'https://calc1500learningzone.com/';
+  const MOVED = location.hostname === 'jtd03.github.io';
   let hintOff = false;
   try { hintOff = localStorage.getItem(LS + '.nohint') === '1'; } catch (e) { /* ignore */ }
   const showInstallHint = () => !installed && !hintOff;
@@ -215,7 +217,12 @@
         '<div class="meter"><i style="width:100%"></i></div></section>';
     }
 
-    if (showInstallHint()) {
+    if (MOVED) {
+      h += '<div class="install"><span><b>Calc I Prep has moved</b> to <a href="' + NEW_HOME + '">calc1500learningzone.com</a>. ' +
+        'To bring your progress, copy a transfer code at the bottom of this page first.</span></div>';
+    }
+
+    if (showInstallHint() && !MOVED) {
       h += '<div class="install"><span><b>Use it like an app.</b> ' + (isIOS
         ? 'In Safari, tap Share, then Add to Home Screen.'
         : 'Open your browser menu and choose Install or Add to Home screen.') +
@@ -248,6 +255,14 @@
       '<li>Mark each question honestly. Anything you miss goes to Review.</li>' +
       '<li>Start each day by clearing Review from a blank page, then do one new lesson.</li>' +
       '<li>Each unit ends with a timed, closed-notes test.</li></ol></details>';
+
+    h += '<details class="how"' + (ui.xferOpen ? ' open' : '') + '><summary>Move progress to another device</summary><div class="xfer">' +
+      '<p>On the device that has your progress, copy a transfer code. On the new one, paste it here.</p>' +
+      '<button class="btn" data-act="xcopy">Copy transfer code</button>' +
+      '<label for="xfer" class="small muted">Transfer code</label>' +
+      '<textarea id="xfer" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a code that starts with CP1."></textarea>' +
+      '<button class="btn primary" data-act="ximport">Import progress</button>' +
+      (ui.xmsg ? '<span class="toast" role="status">' + esc(ui.xmsg) + '</span>' : '') + '</div></details>';
 
     h += '<footer class="foot"><span id="sync" role="status">' + esc(SYNC_TEXT[ui.sync]) + '</span>' +
       '<button class="link" data-act="copy">Copy progress report</button>' +
@@ -493,6 +508,35 @@
       saveLocal(); render(); toTop();
     } else if (act === 'finish') {
       if (ui.test && ui.test.id === id) { ui.test.phase = 'grade'; saveLocal(); render(); toTop(); }
+    } else if (act === 'xcopy') {
+      const said = msg => { ui.xmsg = msg; ui.xferOpen = true; render(); };
+      const code = 'CP1.' + btoa(JSON.stringify(marks));
+      try {
+        navigator.clipboard.writeText(code).then(
+          () => said('Copied. Paste it on your other device.'),
+          () => { said('Copying is blocked here. Select the code in the box and copy it.'); document.getElementById('xfer').value = code; });
+      } catch (err) { said('Copying is blocked here. Select the code in the box and copy it.'); document.getElementById('xfer').value = code; }
+    } else if (act === 'ximport') {
+      const raw = (document.getElementById('xfer').value || '').trim();
+      let added = 0, ok = false;
+      try {
+        if (raw.slice(0, 4) === 'CP1.') {
+          const o = JSON.parse(atob(raw.slice(4)));
+          if (o && typeof o === 'object') {
+            ok = true;
+            for (const pid in o) {
+              const m = cleanMark(o[pid]);
+              if (!m || !where[pid]) continue;
+              const have = marks[pid];
+              if (have && String(have.at || '') >= String(m.at || '')) continue;   // keep the newer answer
+              setMark(pid, m); added += 1;
+            }
+          }
+        }
+      } catch (err) { ok = false; }
+      ui.xmsg = !ok ? 'That code did not work. Copy it again and paste the whole thing.'
+        : added ? 'Imported ' + plural(added, 'answer') + '.' : 'Nothing new to import. This device is already up to date.';
+      ui.xferOpen = true; render();
     } else if (act === 'nohint') {
       try { localStorage.setItem(LS + '.nohint', '1'); } catch (err) { /* ignore */ }
       hintOff = true; render();
