@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calc Prep</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Self-paced readiness course for Calculus I.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calc Prep">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181b2c" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+/* Plan: quiet courseware chrome around textbook-style questions. One narrow column.
+   The interface is set in a plain sans; every question and answer is set in a book serif that
+   matches the math. Indigo is the only brand color. Green, red and amber mean correct, missed
+   and in review, and nothing else. */
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --ink:#161a2b; --muted:#5b6178; --line:#dcdfea; --soft:#eceefa;
+  --brand:#3340a8; --on-brand:#ffffff;
+  --good:#1c7a3d; --good-bg:#e2f3e6; --miss:#b3261e; --miss-bg:#fbe5e2; --rev:#8a5a00; --rev-bg:#fbefd2;
+  --ui:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --text:"STIX Two Text","Times New Roman",Times,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f111d; --surface:#181b2c; --ink:#e9ebf7; --muted:#9ba1bc; --line:#2b2f48; --soft:#222648;
+    --brand:#aeb7ff; --on-brand:#11153d;
+    --good:#7fd197; --good-bg:#17351f; --miss:#ff9c91; --miss-bg:#45201c; --rev:#f0c264; --rev-bg:#3d3012;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f111d; --surface:#181b2c; --ink:#e9ebf7; --muted:#9ba1bc; --line:#2b2f48; --soft:#222648;
+  --brand:#aeb7ff; --on-brand:#11153d;
+  --good:#7fd197; --good-bg:#17351f; --miss:#ff9c91; --miss-bg:#45201c; --rev:#f0c264; --rev-bg:#3d3012;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font:400 16px/1.5 var(--ui)}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{text-wrap:balance; line-height:1.2}
+a{color:var(--brand)}
+button{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--brand); outline-offset:2px; border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+svg{display:block; flex:none}
+
+/* app bar */
+.appbar{background:var(--surface); border-bottom:1px solid var(--line)}
+.appbar-in{max-width:640px; margin:0 auto; padding:0 16px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:700; font-size:17px; letter-spacing:-.01em}
+.mark{width:30px; height:30px; border-radius:8px; background:var(--brand); color:var(--on-brand); display:grid; place-items:center; font:italic 600 18px/1 var(--text)}
+.nav{display:flex; gap:4px; height:100%}
+.nav a{display:flex; align-items:center; gap:6px; padding:0 10px; text-decoration:none; color:var(--muted); font-weight:600; font-size:15px; border-bottom:3px solid transparent; border-top:3px solid transparent}
+.nav a[aria-current="page"]{color:var(--ink); border-bottom-color:var(--brand)}
+.badge[hidden]{display:none}
+.badge{min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--rev-bg); color:var(--rev); font-size:12px; font-weight:700; display:inline-grid; place-items:center}
+
+.wrap{max-width:640px; margin:0 auto; padding:20px 16px 40px}
+#app{display:flex; flex-direction:column; gap:20px}
+
+/* buttons */
+.btn{min-height:48px; padding:10px 18px; border-radius:10px; border:1.5px solid var(--line); background:var(--surface); font-weight:600; font-size:16px; line-height:1.2; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; color:var(--ink)}
+.btn.primary{background:var(--brand); border-color:var(--brand); color:var(--on-brand)}
+.btn.on-brand{background:var(--on-brand); border-color:var(--on-brand); color:var(--brand)}
+.btn.good[aria-pressed="true"]{background:var(--good-bg); border-color:var(--good); color:var(--good)}
+.btn.miss[aria-pressed="true"]{background:var(--miss-bg); border-color:var(--miss); color:var(--miss)}
+.link{background:none; border:0; padding:8px 0; color:var(--brand); font-weight:600; font-size:15px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; min-height:40px; text-align:left}
+.back{display:inline-flex; align-items:center; gap:4px; text-decoration:none; font-weight:600; font-size:15px; padding:6px 0; align-self:flex-start}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* course home */
+.resume{background:var(--brand); color:var(--on-brand); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:14px}
+.resume .kicker{font-size:14px; font-weight:600; opacity:.85}
+.resume h1{font-size:24px; font-weight:700; letter-spacing:-.01em}
+.resume .sub{opacity:.9}
+.meter{height:8px; border-radius:4px; background:color-mix(in srgb, var(--on-brand) 28%, transparent); overflow:hidden}
+.meter i{display:block; height:100%; background:var(--on-brand); border-radius:4px}
+.resume .meta{display:flex; justify-content:space-between; gap:12px; font-size:14px; opacity:.9}
+.notice{display:flex; align-items:center; gap:10px; padding:14px 16px; border-radius:12px; background:var(--rev-bg); color:var(--rev); font-weight:600; text-decoration:none}
+.notice span{flex:1}
+.unit{display:flex; flex-direction:column; gap:10px}
+.unit-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+.unit-head h2{font-size:19px; font-weight:700; letter-spacing:-.01em}
+.unit-head .count{font-size:14px; color:var(--muted); white-space:nowrap}
+.rows{list-style:none; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.rows li+li{border-top:1px solid var(--line)}
+.rowlink{display:grid; grid-template-columns:24px 1fr auto 16px; align-items:center; gap:12px; padding:13px 14px; min-height:56px; text-decoration:none; color:var(--ink)}
+.rowlink .t{min-width:0; line-height:1.3}
+.rowlink .t b{font-weight:600}
+.rowlink .t small{display:block; font-size:13px; color:var(--muted)}
+.rowlink .m{font-size:14px; color:var(--muted); white-space:nowrap}
+.rowlink .chev{color:var(--muted)}
+.st{width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center}
+.st.part{border-color:var(--brand); background:conic-gradient(var(--brand) 0 50%, transparent 0)}
+.st.done{border-color:var(--good); background:var(--good); color:var(--surface)}
+.st.done.mixed{border-color:var(--muted); background:var(--muted)}
+details.how{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:0 16px}
+details.how summary{cursor:pointer; font-weight:600; padding:14px 0; min-height:48px}
+details.how ol{padding:0 0 16px 20px; display:flex; flex-direction:column; gap:6px; font-size:15px}
+.foot{display:flex; flex-direction:column; gap:2px; border-top:1px solid var(--line); padding-top:14px; font-size:13px; color:var(--muted)}
+
+/* lesson player */
+.lhead{display:flex; flex-direction:column; gap:4px}
+.lhead .where{font-size:14px; font-weight:600; color:var(--muted)}
+.lhead h1{font-size:22px; font-weight:700; letter-spacing:-.01em}
+.steps{display:flex; gap:6px; align-items:center}
+.steps button{flex:1; height:28px; border:0; background:none; padding:10px 0; cursor:pointer}
+.steps button i{display:block; height:8px; border-radius:4px; background:var(--line)}
+.steps button.got i{background:var(--good)}
+.steps button.miss i{background:var(--miss)}
+.steps button[aria-current="step"] i{outline:2px solid var(--brand); outline-offset:2px}
+.steps-label{font-size:14px; color:var(--muted); display:flex; justify-content:space-between; gap:12px}
+.sheet{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 18px; display:flex; flex-direction:column; gap:16px}
+.prose{font:400 19px/1.65 var(--text)}
+.prose.lead{font-size:18px}
+.math{overflow-x:auto; overflow-y:hidden; max-width:100%; padding:2px 0}
+.katex{font-size:1.02em}
+code.rawtex{font:400 14px ui-monospace,Menlo,monospace}
+.panel{border-radius:10px; padding:12px 14px; background:var(--soft); display:flex; flex-direction:column; gap:4px}
+.panel.hint{background:var(--rev-bg)}
+.panel.watch{background:none; border:1px solid var(--line)}
+.panel .lab{font-size:13px; font-weight:700; color:var(--muted)}
+.panel.hint .lab{color:var(--rev)}
+.panel.ans .lab{color:var(--brand)}
+.panel.watch .lab{color:var(--miss)}
+.panel .prose{font-size:17.5px}
+.panel.new{animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+.ask{font-weight:600}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.bar{position:sticky; bottom:0; background:var(--bg); padding:12px 0; margin-top:-8px; display:grid; grid-template-columns:1fr 1.4fr; gap:10px; border-top:1px solid var(--line)}
+.bar.one{grid-template-columns:1fr}
+.chip{align-self:flex-start; font-size:13px; font-weight:700; padding:4px 10px; border-radius:12px}
+.chip.got{background:var(--good-bg); color:var(--good)}
+.chip.miss{background:var(--miss-bg); color:var(--miss)}
+.chip.rev{background:var(--rev-bg); color:var(--rev)}
+.big{font-size:34px; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.results{list-style:none; padding:0; border-top:1px solid var(--line)}
+.results li{border-bottom:1px solid var(--line)}
+.results button{width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; background:none; border:0; padding:12px 0; min-height:48px; cursor:pointer; text-align:left}
+.facts{list-style:none; padding:0; display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:15px}
+
+/* tests */
+.timer{position:sticky; top:0; z-index:5; background:var(--ink); color:var(--bg); border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px}
+.timer .t{font-size:24px; font-weight:700; font-variant-numeric:tabular-nums}
+.timer .lab{font-size:13px; opacity:.8}
+.exam{list-style:none; padding:0; counter-reset:q}
+.exam>li{counter-increment:q; padding:18px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:28px 1fr; gap:6px}
+.exam>li:first-child{border-top:0; padding-top:0}
+.exam>li:last-child{padding-bottom:0}
+.exam>li::before{content:counter(q) "."; font-weight:700; padding-top:3px}
+.exam .body{display:flex; flex-direction:column; gap:12px; min-width:0}
+.toast{font-size:14px; font-weight:600; color:var(--good)}
+@media (max-width:360px){ .resume h1{font-size:21px} .prose{font-size:18px} .btn{padding:10px 12px; font-size:15px} }
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="#course"><span class="mark" aria-hidden="true">f′</span>Calc I Prep</a>
+    <nav class="nav" aria-label="Main">
+      <a id="tab-course" href="#course">Course</a>
+      <a id="tab-review" href="#review">Review <span class="badge num" id="review-count" hidden>0</span></a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main id="app">
+    <div class="sheet">
+      <h1 style="font-size:22px">Loading your course</h1>
+      <p class="muted">Twenty lessons on the precalculus that Calculus I reuses most, with a timed test at the end of each unit.</p>
+    </div>
+  </main>
+</div>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="seed.js"></script>
+<script src="problems.js"></script>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body>
+</html>
