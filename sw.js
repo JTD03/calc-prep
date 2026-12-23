@@ -1,11 +1,10 @@
 // Offline support: serve from the cache first, refresh the cache in the background.
-const CACHE = 'calcprep-v1';
+const CACHE = 'calcprep-v2';
 const CORE = [
  "./",
  "index.html",
  "app.js",
  "problems.js",
- "seed.js",
  "manifest.webmanifest",
  "vendor/katex/katex.min.js",
  "vendor/katex/katex.min.css",

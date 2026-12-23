@@ -23,6 +23,13 @@
 
   const app = document.getElementById('app');
 
+  // Install hint: shown in a browser tab only, never once installed or dismissed.
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = !!navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  let hintOff = false;
+  try { hintOff = localStorage.getItem(LS + '.nohint') === '1'; } catch (e) { /* ignore */ }
+  const showInstallHint = () => !installed && !hintOff;
+
   // ── text, math, icons ──────────────────────────────────────────
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const texCache = new Map();
@@ -208,6 +215,13 @@
         '<div class="meter"><i style="width:100%"></i></div></section>';
     }
 
+    if (showInstallHint()) {
+      h += '<div class="install"><span><b>Use it like an app.</b> ' + (isIOS
+        ? 'In Safari, tap Share, then Add to Home Screen.'
+        : 'Open your browser menu and choose Install or Add to Home screen.') +
+        ' It works offline.</span><button class="link" data-act="nohint">Dismiss</button></div>';
+    }
+
     if (rq.length) {
       h += '<a class="notice" href="#review"><span>' + plural(rq.length, 'question') + ' waiting in Review</span>' + ICON.chev + '</a>';
     }
@@ -237,7 +251,9 @@
 
     h += '<footer class="foot"><span id="sync" role="status">' + esc(SYNC_TEXT[ui.sync]) + '</span>' +
       '<button class="link" data-act="copy">Copy progress report</button>' +
-      (ui.toast ? '<span class="toast" role="status">' + esc(ui.toast) + '</span>' : '') + '</footer>';
+      (ui.toast ? '<span class="toast" role="status">' + esc(ui.toast) + '</span>' : '') +
+      '<span>A free review tool built by a student. Not an official course resource. ' +
+      'Found a mistake? <a href="https://github.com/JTD03/calc-prep/issues" target="_blank" rel="noopener">Report it</a>.</span></footer>';
     return h;
   }
 
@@ -477,6 +493,9 @@
       saveLocal(); render(); toTop();
     } else if (act === 'finish') {
       if (ui.test && ui.test.id === id) { ui.test.phase = 'grade'; saveLocal(); render(); toTop(); }
+    } else if (act === 'nohint') {
+      try { localStorage.setItem(LS + '.nohint', '1'); } catch (err) { /* ignore */ }
+      hintOff = true; render();
     } else if (act === 'copy') {
       const done = msg => { ui.toast = msg; render(); };
       try {
